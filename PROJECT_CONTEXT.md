@@ -25,10 +25,10 @@
 - Projects, Tasks, Teams & Access, and Workflow Rules views scoped strictly to the active organization (`ProjectsWorkspace`, `CreateProjectForm`, `TasksWorkspace`, `CreateTaskForm`, `OrganizationTeamView`, `ProjectManagerWorkflowsView`) powered by TanStack Query hooks and React Hook Form + Zod validation.
 - AI & Agentic Engineering Extension (`AiServiceProvider`, `MockAiProvider`, `AiAssistantProvider`, `AiAssistantDrawer`) with progressive streaming, request cancellation (`AbortController` + unmount abort guard), conversation history, grounded `Sources & Data Used` citations, `Verified Fact` vs `AI Suggestion` badges, user feedback, inline answer correction, dynamic cross-tenant prompt boundary refusal, provider outage simulation & safe fallback, intelligent form assistance, and global enable/disable controls.
 - Automated Vitest + React Testing Library test suite (7 test files, 29 passing tests, zero warnings/errors).
-- Documentation and submission evidence checklist completed (`README.md`, `docs/ASSESSMENT_01.md`, `docs/AI_ASSISTANT_ARCHITECTURE.md`, `docs/evidence/EVIDENCE_CHECKLIST.md`, `PROJECT_CONTEXT.md`).
+- Documentation and submission evidence completed (`README.md`, `docs/ASSESSMENT_01.md`, `docs/AI_ASSISTANT_ARCHITECTURE.md`, `docs/evidence/EVIDENCE_CHECKLIST.md`, `docs/evidence/test-and-build-output.txt`, and 13 verified UI screenshots in `docs/evidence/screenshots/`, `PROJECT_CONTEXT.md`).
 
 ## 5. Pending Features
-- Capture live browser screenshots / short screen recording per `docs/evidence/EVIDENCE_CHECKLIST.md` before LMS/GitHub submission.
+- Optional: Capture extra PNG screenshots for AI provider-failure banner / stream-cancellation UI (already covered by `src/tests/ai-assistant.test.tsx`).
 - Assessment 02 – Node.js/Express core REST APIs (out of scope for Assessment 01).
 - Assessment 03 – PostgreSQL data model & migrations (out of scope for Assessment 01).
 - Assessment 04 – Server-side JWT/refresh rotation & RBAC enforcement (out of scope for Assessment 01).
@@ -46,6 +46,7 @@
 │   ├── ASSESSMENT_01.md
 │   └── evidence/
 │       ├── EVIDENCE_CHECKLIST.md
+│       ├── screenshots/ (13 captured PNG/JPG screenshots)
 │       └── test-and-build-output.txt
 ├── next.config.ts
 ├── package.json
@@ -141,4 +142,4 @@
 - `MockAiProvider` uses deterministic keyword/record matching rather than a real LLM or vector database.
 
 ## 13. Next Recommended Development Step
-Capture visual screenshots/recording per `docs/evidence/EVIDENCE_CHECKLIST.md`, then proceed to **Assessment 02 – Node.js/Express Core API** when ready.
+Push the Assessment 01 `main` branch to GitHub (`git remote add origin ...` + `git push -u origin main`), then proceed to **Assessment 02 – Node.js/Express Core API** when ready.

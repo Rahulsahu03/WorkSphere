@@ -2,7 +2,7 @@
 
 This checklist tracks demonstrable evidence for **WorkSphere Assessment 01 (Frontend Architecture + AI-Assisted User Experience)**.
 
-> **Honesty & Accuracy Policy:** Only verified artifacts that actually exist in `docs/evidence/` are checked (`[x]`). Missing visual screenshots remain unchecked (`[ ]`) until captured from a real browser session at `http://localhost:3000` and saved under `docs/evidence/screenshots/`.
+> **Honesty & Accuracy Policy:** Every `[x]` item below corresponds to a verified file currently present in `docs/evidence/`. Any item without a captured screenshot remains `[ ]` until captured.
 
 ---
 
@@ -18,30 +18,29 @@ This checklist tracks demonstrable evidence for **WorkSphere Assessment 01 (Fron
 
 ## 2. Visual & Interactive Demonstration Checklist
 
-Save captured PNG screenshots into `docs/evidence/screenshots/` using the filenames below:
+### A. Four Role Dashboards & Protected Routes
+- [x] [`screenshots/01-platform-admin-dashboard.jpg`](screenshots/01-platform-admin-dashboard.jpg) — **Platform Administrator** (`/platform-admin`): Platform Control Center sidebar, 4 KPI cards, Tenant Organizations Directory, and Platform Governance Status (`Elena Vance`).
+- [x] [`screenshots/02-organization-owner-dashboard.png`](screenshots/02-organization-owner-dashboard.png) — **Organization Owner** (`/organization`): Executive Overview, active projects, and recent tasks/automations scoped to Acme Cloud Corp (`Marcus Chen`).
+- [x] [`screenshots/03-project-manager-dashboard.jpg`](screenshots/03-project-manager-dashboard.jpg) — **Project Manager** (`/project-manager`): Delivery Dashboard, Managed Projects, Task Board, and Workflow Rules (`Priya Nair`).
+- [x] [`screenshots/04-team-member-dashboard.jpg`](screenshots/04-team-member-dashboard.jpg) — **Team Member** (`/member`): My Workspace, assigned tasks, and active projects (`Liam O'Connor`).
+- [x] [`screenshots/05-unauthorized-access-guard.png`](screenshots/05-unauthorized-access-guard.png) — **Unauthorized Access Guard**: `Unauthorized Workspace Access` screen when signed in as `Team Member` and visiting `/platform-admin`.
 
-### A. Four Role Dashboards & Protected Routes (5 Missing)
-- [ ] `docs/evidence/screenshots/01-platform-admin-dashboard.png` — **Platform Administrator** (`/platform-admin`): Platform Control Center sidebar, 4 KPI cards, Tenant Organizations table, and Governance panel (`admin@worksphere.demo`).
-- [ ] `docs/evidence/screenshots/02-organization-owner-dashboard.png` — **Organization Owner** (`/organization`): Executive Overview, active projects, and Teams & Access (`/organization/team`) scoped to the owner's organization (`owner@acme.demo`).
-- [ ] `docs/evidence/screenshots/03-project-manager-dashboard.png` — **Project Manager** (`/project-manager`): Delivery Dashboard, Managed Projects, Task Board, and Workflow Rules (`/project-manager/workflows`) (`pm@acme.demo`).
-- [ ] `docs/evidence/screenshots/04-team-member-dashboard.png` — **Team Member** (`/member`): My Workspace, assigned tasks list (`/member/tasks`), and profile settings (`member@acme.demo`).
-- [ ] `docs/evidence/screenshots/05-unauthorized-access-guard.png` — **Unauthorized Access Guard**: `Unauthorized Workspace Access` screen shown when signed in as `Team Member` and navigating directly to `/platform-admin`.
+### B. Login & Registration
+- [x] [`screenshots/06-login-validation.png`](screenshots/06-login-validation.png) — **Login Page** (`/login`): Zod validation errors on `bad-email` + short password alongside `Demo Role Quick Launch`.
+- [x] [`screenshots/07-register-validation.png`](screenshots/07-register-validation.png) — **Register Page** (`/register`): Zod validation errors (`Password must be at least 8 characters.`, `Passwords do not match.`) and workspace role selection.
 
-### B. Login & Registration (2 Missing)
-- [ ] `docs/evidence/screenshots/06-login-validation.png` — **Login Page** (`/login`): Zod validation errors on invalid email/short password alongside Demo Role Quick Launch cards.
-- [ ] `docs/evidence/screenshots/07-register-page.png` — **Register Page** (`/register`): Registration form validation (e.g., mismatched password error) and workspace role selection.
+### C. Projects & Tasks
+- [x] [`screenshots/08-projects-create-ai-draft.png`](screenshots/08-projects-create-ai-draft.png) — **Projects Workspace**: Projects table and `Create New Project` modal with `Draft with AI` and `AI Suggestion` banner.
+- [x] [`screenshots/09-tasks-create-modal.jpg`](screenshots/09-tasks-create-modal.jpg) — **Tasks Workspace**: Tasks table with status selectors and `Create New Task` modal with `Suggest checklist with AI`.
 
-### C. Projects & Tasks (2 Missing)
-- [ ] `docs/evidence/screenshots/08-projects-workspace.png` — **Projects Workspace**: Search/status filtering, `Create New Project` modal with `Draft with AI` suggestion badge, or simulated error/retry state.
-- [ ] `docs/evidence/screenshots/09-tasks-workspace.png` — **Tasks Workspace**: Task list with inline status updates (`To Do` -> `In Progress`), overdue badges, and `Create New Task` modal.
+### D. AI Assistant Extension
+- [x] [`screenshots/10-ai-assistant-overdue-citations.png`](screenshots/10-ai-assistant-overdue-citations.png) — **Overdue Q&A & Grounded Citations**: `WorkSphere AI Assistant` answering `"What tasks are overdue right now?"` with `AI Suggestion — Verify Before Acting`, `SOURCES & DATA USED`, and `Verified Fact` badges.
+- [x] [`screenshots/11-ai-assistant-feedback-corrected.png`](screenshots/11-ai-assistant-feedback-corrected.png) — **Feedback & User Correction**: `Helpful` feedback active, `Correct answer` action, and `Corrected by user` badge.
+- [x] [`screenshots/12-ai-assistant-workspace-summary.png`](screenshots/12-ai-assistant-workspace-summary.png) — **Workspace Summarization**: Grounded workspace summary citing projects and tasks (`Verified Fact` badges).
+- [ ] **Optional Additional Screenshots (Covered by Automated Tests):** `Simulate provider failure` fallback banner & `Stop` stream cancellation screenshot (currently verified via [`src/tests/ai-assistant.test.tsx`](../../src/tests/ai-assistant.test.tsx)).
 
-### D. AI Assistant Extension (3 Missing)
-- [ ] `docs/evidence/screenshots/10-ai-assistant-streaming-citations.png` — **Streaming & Grounded Citations**: `WorkSphere AI Assistant` drawer displaying grounded answer, `Sources & Data Used`, and `Verified Fact` vs `AI Suggestion` badges.
-- [ ] `docs/evidence/screenshots/11-ai-assistant-cancel-correction.png` — **Feedback, Correction & Cancellation**: `Helpful`/`Needs work` feedback, saved `Corrected by user` answer, or cancelled stream notice.
-- [ ] `docs/evidence/screenshots/12-ai-provider-failure-and-disable.png` — **Provider Outage & Disable Toggle**: `Simulate provider failure` safe fallback banner while core Projects/Tasks remain usable.
+### E. Mobile Responsive Interface
+- [x] [`screenshots/13-mobile-responsive-projects.png`](screenshots/13-mobile-responsive-projects.png) — **Mobile Viewport**: Mobile header with menu toggle, AI button, notifications badge, stacked filters, and scrollable Projects table.
 
-### E. Mobile Responsive Interface (1 Missing)
-- [ ] `docs/evidence/screenshots/13-mobile-responsive-375px.png` — **Mobile Viewport (`375px` width)**: Mobile header, open `Mobile navigation menu` drawer, stacked metric cards, and zero horizontal page overflow.
-
-### F. Captured Test & Build Logs (Captured)
-- [x] [`docs/evidence/test-and-build-output.txt`](test-and-build-output.txt) — Genuine terminal output from `npm test`, `npm run typecheck`, and `npm run build`.
+### F. Captured Test & Build Logs
+- [x] [`test-and-build-output.txt`](test-and-build-output.txt) — Genuine terminal output from `npm test`, `npm run typecheck`, and `npm run build`.
