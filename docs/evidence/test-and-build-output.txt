@@ -1,0 +1,94 @@
+﻿=== npm test ===
+
+> worksphere@0.1.0 test
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/Users/rahul/OneDrive/Desktop/Tayana[39m
+
+ [32m✓[39m src/tests/ui-components.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 750[2mms[22m[39m
+   [33m[2m✓[22m[39m Reusable UI & state components[2m > [22mrenders Button loading state and disables clicks [33m 371[2mms[22m[39m
+ [32m✓[39m src/tests/role-guard.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 437[2mms[22m[39m
+ [32m✓[39m src/tests/tenant-isolation.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 726[2mms[22m[39m
+   [33m[2m✓[22m[39m Multi-tenant isolation across mock adapters and UI views[2m > [22mscopes projects and tasks strictly to the requested organizationId [33m 330[2mms[22m[39m
+ [32m✓[39m src/tests/navigation-and-roles.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 843[2mms[22m[39m
+   [33m[2m✓[22m[39m Role-specific navigation layouts[2m > [22mopens and closes accessible mobile navigation drawer via Escape key [33m 428[2mms[22m[39m
+ [32m✓[39m src/tests/projects-and-tasks.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 2412[2mms[22m[39m
+   [33m[2m✓[22m[39m Projects and Tasks workspaces (loading, empty, error, success)[2m > [22mrenders loading state, projects list, empty search state, and simulated error recovery [33m 1785[2mms[22m[39m
+   [33m[2m✓[22m[39m Projects and Tasks workspaces (loading, empty, error, success)[2m > [22mallows updating task status in TasksWorkspace [33m 623[2mms[22m[39m
+ [32m✓[39m src/tests/forms-validation.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 5757[2mms[22m[39m
+   [33m[2m✓[22m[39m Form validation and error handling (React Hook Form + Zod)[2m > [22mvalidates invalid email and short password on LoginForm [33m 1000[2mms[22m[39m
+   [33m[2m✓[22m[39m Form validation and error handling (React Hook Form + Zod)[2m > [22mshows safe error when unknown demo email is submitted on LoginForm [33m 830[2mms[22m[39m
+   [33m[2m✓[22m[39m Form validation and error handling (React Hook Form + Zod)[2m > [22mvalidates mismatched passwords on RegisterForm [33m 1249[2mms[22m[39m
+   [33m[2m✓[22m[39m Form validation and error handling (React Hook Form + Zod)[2m > [22mvalidates CreateProjectForm and supports AI Draft assistance [33m 1032[2mms[22m[39m
+   [33m[2m✓[22m[39m Form validation and error handling (React Hook Form + Zod)[2m > [22mvalidates CreateTaskForm invalid inputs and creates task on valid submission [33m 1429[2mms[22m[39m
+ [32m✓[39m src/tests/ai-assistant.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 7983[2mms[22m[39m
+   [33m[2m✓[22m[39m AI Assistant Extension (Assessment 01)[2m > [22mstreams grounded response with source references, supports feedback and user correction [33m 4385[2mms[22m[39m
+   [33m[2m✓[22m[39m AI Assistant Extension (Assessment 01)[2m > [22menforces cross-tenant data boundaries in AI queries [33m 830[2mms[22m[39m
+   [33m[2m✓[22m[39m AI Assistant Extension (Assessment 01)[2m > [22mhandles AI provider failure safely while keeping core workflows usable [33m 717[2mms[22m[39m
+   [33m[2m✓[22m[39m AI Assistant Extension (Assessment 01)[2m > [22msupports cancelling an in-flight streaming AI request [33m 521[2mms[22m[39m
+   [33m[2m✓[22m[39m AI Assistant Extension (Assessment 01)[2m > [22mtracks conversation history across new threads [33m 1327[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m29 passed[39m[22m[90m (29)[39m
+[2m   Start at [22m 15:16:12
+[2m   Duration [22m 30.88s[2m (transform 3.06s, setup 9.95s, collect 107.08s, tests 18.91s, environment 27.53s, prepare 9.25s)[22m
+
+
+=== npm run typecheck ===
+
+> worksphere@0.1.0 typecheck
+> tsc --noEmit
+
+
+=== npm run build ===
+
+> worksphere@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 5.5s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/24) ...
+   Generating static pages (6/24) 
+   Generating static pages (12/24) 
+   Generating static pages (18/24) 
+ ✓ Generating static pages (24/24)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                      168 B         106 kB
+├ ○ /_not-found                            996 B         104 kB
+├ ○ /login                               3.71 kB         141 kB
+├ ○ /member                                146 B         135 kB
+├ ○ /member/profile                        139 B         144 kB
+├ ○ /member/projects                       151 B         163 kB
+├ ○ /member/tasks                          150 B         163 kB
+├ ○ /organization                          146 B         135 kB
+├ ○ /organization/profile                  138 B         144 kB
+├ ○ /organization/projects                 151 B         163 kB
+├ ○ /organization/tasks                    150 B         163 kB
+├ ○ /organization/team                   3.31 kB         114 kB
+├ ○ /platform-admin                        145 B         135 kB
+├ ○ /platform-admin/governance             132 B         103 kB
+├ ○ /platform-admin/profile                138 B         144 kB
+├ ○ /platform-admin/tenants                132 B         103 kB
+├ ○ /project-manager                       146 B         135 kB
+├ ○ /project-manager/profile               139 B         144 kB
+├ ○ /project-manager/projects              151 B         163 kB
+├ ○ /project-manager/tasks                 150 B         163 kB
+├ ○ /project-manager/workflows           2.99 kB         114 kB
+└ ○ /register                            3.45 kB         141 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/1255-b84741b894bb9354.js      46.6 kB
+  ├ chunks/4bd1b696-f785427dddbba9fb.js  54.2 kB
+  └ other shared chunks (total)             2 kB
+
+
+○  (Static)  prerendered as static content
+
+
