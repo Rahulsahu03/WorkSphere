@@ -1,0 +1,54 @@
+# Render Blueprint for WorkSphere Backend (Express) + Analytics (FastAPI)
+# Connect this file via Render Dashboard -> New -> Blueprint
+services:
+  - type: web
+    name: worksphere-analytics
+    runtime: python
+    rootDir: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn analytics_service.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHONPATH
+        value: /opt/render/project/src/python
+      - key: ANALYTICS_MAX_CONCURRENCY
+        value: "8"
+      - key: SERVICE_SHARED_SECRET
+        sync: false
+
+  - type: web
+    name: worksphere-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_MODE
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ANALYTICS_SERVICE_URL
+        sync: false
+      - key: SERVICE_SHARED_SECRET
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: WEBHOOK_SIGNING_SECRET
+        generateValue: true
+      - key: AI_ENABLED
+        value: "true"
+      - key: AI_PROVIDER
+        value: mock
+      - key: AI_MODEL
+        value: gpt-4o-mini
+      - key: AI_API_KEY
+        sync: false

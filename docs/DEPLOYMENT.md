@@ -20,7 +20,20 @@
 
 ---
 
-## 2. Containerized Deployment (Docker Compose)
+## 2. Managed Cloud Deployment (Option A: Neon + Render + Vercel)
+1. **PostgreSQL (`Neon`):** Create a Neon database and copy `DATABASE_URL` (`postgresql://...?sslmode=require`).
+2. **Backend + FastAPI (`Render`):** Use [`render.yaml`](../render.yaml) via **Render -> New -> Blueprint** pointing to `Rahulsahu03/WorkSphere`.
+   - Set `SERVICE_SHARED_SECRET` to the same random value on both `worksphere-analytics` and `worksphere-backend`.
+   - Deploy `worksphere-analytics` first, copy its `https://...onrender.com` URL into `ANALYTICS_SERVICE_URL` on `worksphere-backend`, and paste Neon's `DATABASE_URL`.
+3. **Frontend (`Vercel`):** Import `Rahulsahu03/WorkSphere` at root `.` and set:
+   - `NEXT_PUBLIC_DATA_ADAPTER=api`
+   - `NEXT_PUBLIC_API_BASE_URL=https://<your-render-backend>.onrender.com/api/v1`
+   - `NEXT_PUBLIC_AI_ASSISTANT_ENABLED=true`
+4. Update `CORS_ORIGIN` on `worksphere-backend` to your exact Vercel `https://...vercel.app` URL.
+
+---
+
+## 3. Containerized Deployment (Option B: Docker Compose)
 ```bash
 cp .env.example .env
 docker compose up --build -d
