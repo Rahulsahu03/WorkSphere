@@ -56,7 +56,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: "4000"
-      CORS_ORIGIN: http://localhost:3000
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
       DB_MODE: postgres
       DATABASE_URL: postgresql://${POSTGRES_USER:-worksphere}:${POSTGRES_PASSWORD:-worksphere_dev_password}@postgres:5432/${POSTGRES_DB:-worksphere}
       REDIS_URL: redis://redis:6379
@@ -86,6 +86,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-WorkSphere}
+        NEXT_PUBLIC_DATA_ADAPTER: ${NEXT_PUBLIC_DATA_ADAPTER:-api}
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:4000/api/v1}
+        NEXT_PUBLIC_AI_ASSISTANT_ENABLED: ${NEXT_PUBLIC_AI_ASSISTANT_ENABLED:-true}
     container_name: worksphere-frontend
     ports:
       - "3000:3000"
