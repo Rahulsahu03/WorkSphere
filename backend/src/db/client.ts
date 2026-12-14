@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Pool, type PoolClient } from 'pg';
+import { Pool, type PoolClient, type QueryResult } from 'pg';
 import { newDb } from 'pg-mem';
 import { env } from '../config/env';
 
@@ -23,6 +23,17 @@ export interface DbClient extends DbQueryable {
   readonly mode: 'postgres' | 'pgmem';
 }
 
+export function normalizeQueryResult<T = QueryResultRow>(
+  res: QueryResult<QueryResultRow> | QueryResult<QueryResultRow>[],
+): { rows: T[]; rowCount: number } {
+  const result = Array.isArray(res) ? res[res.length - 1] : res;
+  const rows = (result?.rows ?? []) as T[];
+  return {
+    rows,
+    rowCount: result?.rowCount ?? rows.length,
+  };
+}
+
 class PostgresDbClient implements DbClient {
   readonly mode = 'postgres' as const;
   private pool: Pool;
@@ -35,8 +46,11 @@ class PostgresDbClient implements DbClient {
     text: string,
     params: unknown[] = [],
   ): Promise<{ rows: T[]; rowCount: number }> {
-    const res = await this.pool.query(text, params);
-    return { rows: res.rows as T[], rowCount: res.rowCount ?? res.rows.length };
+    const res =
+      params.length > 0
+        ? await this.pool.query(text, params)
+        : await this.pool.query(text);
+    return normalizeQueryResult<T>(res as QueryResult<QueryResultRow> | QueryResult<QueryResultRow>[]);
   }
 
   async withTransaction<T>(fn: (tx: DbQueryable) => Promise<T>): Promise<T> {
@@ -48,8 +62,11 @@ class PostgresDbClient implements DbClient {
           text: string,
           params: unknown[] = [],
         ) => {
-          const res = await client.query(text, params);
-          return { rows: res.rows as R[], rowCount: res.rowCount ?? res.rows.length };
+          const res =
+            params.length > 0
+              ? await client.query(text, params)
+              : await client.query(text);
+          return normalizeQueryResult<R>(res as QueryResult<QueryResultRow> | QueryResult<QueryResultRow>[]);
         },
       };
       const result = await fn(tx);
