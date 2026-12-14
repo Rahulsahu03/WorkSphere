@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "WorkSphere Full-Stack API (v1)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection covering Auth, Projects, Tasks, Concurrency, Workflows, Analytics, AI Gateway, and Webhooks."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login (Project Manager)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"pm@acme.demo\",\n  \"password\": \"WorkSphere#2026\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Projects - List Scoped",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/projects"
+      }
+    },
+    {
+      "name": "Tasks - Update with Optimistic Version",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/tasks/TSK-405",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in_progress\",\n  \"version\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Analytics - FastAPI Summary",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/analytics"
+      }
+    },
+    {
+      "name": "AI - Grounded Chat",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/ai/chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prompt\": \"What tasks are overdue right now?\",\n  \"stream\": false\n}"
+        }
+      }
+    }
+  ]
+}

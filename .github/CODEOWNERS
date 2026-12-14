@@ -1,0 +1,6 @@
+# WorkSphere Code Owners (Assessment 10)
+* @Rahulsahu03
+/prompts/ @Rahulsahu03
+/backend/src/modules/ai/ @Rahulsahu03
+/backend/src/db/migrations/ @Rahulsahu03
+/.github/workflows/ @Rahulsahu03

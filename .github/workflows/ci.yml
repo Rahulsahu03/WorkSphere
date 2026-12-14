@@ -1,0 +1,63 @@
+name: WorkSphere CI/CD Quality & AI Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend-quality:
+    name: Frontend Lint, Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  backend-quality-and-ai-gate:
+    name: Backend Typecheck, Integration Tests & AI Evaluation Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: cd backend && npm ci
+      - run: cd backend && npm run typecheck
+      - run: cd backend && npm test
+      - name: Deterministic AI Safety & Retrieval Evaluation Gate
+        run: cd backend && npm run test:ai-eval
+      - run: cd backend && npm run build
+
+  python-analytics-quality:
+    name: Python Processor & FastAPI Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r python/requirements.txt
+      - name: Run Python pytest suite
+        env:
+          PYTHONPATH: python
+        run: pytest python/tests -v
+
+  docker-build-verify:
+    name: Container Build Verification
+    needs: [frontend-quality, backend-quality-and-ai-gate, python-analytics-quality]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f Dockerfile.frontend -t worksphere-frontend:ci .
+      - run: docker build -f backend/Dockerfile -t worksphere-backend:ci ./backend
+      - run: docker build -f python/Dockerfile -t worksphere-analytics:ci ./python

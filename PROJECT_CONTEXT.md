@@ -1,145 +1,46 @@
 # PROJECT_CONTEXT.md
 
 ## 1. Project Overview
-**WorkSphere** is a Multi-Tenant Project Management & Workflow Automation SaaS platform designed for multiple organizations to plan projects, assign work, collaborate, automate workflows, track delivery, and analyze team performance with strict tenant isolation.
+**WorkSphere** is a Multi-Tenant Project Management & Workflow Automation SaaS platform spanning Next.js App Router frontend, Node.js/Express core REST API, PostgreSQL schema/migrations, Python streaming processor & FastAPI analytics/agentic service, Redis-compatible resilient job queue, Dockerfiles, CI/CD, OpenAPI/Postman docs, and incident response drills.
 
 ## 2. Current Assessment and Scope
-- **Active Assessment:** Assessment 01 – Frontend Architecture (including the AI & Agentic Engineering Extension: AI-assisted user experience).
-- **Out of Scope (Not Started):** Assessments 02–15 (Node.js/Express core API, PostgreSQL schema, FastAPI analytics service, Redis/job queues, Docker, CI/CD, Playwright E2E, etc.).
-- **Frontend Boundary:** Uses clearly documented mock authentication and service adapters for frontend development and testing. Frontend route protection is strictly UX/navigation gating, not production security.
+- **Active Scope:** Assessments 01–15 implemented in repository (`src/`, `backend/`, `python/`, `deploy/`, `scripts/`, `docs/`, `.github/`).
+- **Important Environment Distinction:**
+  - Code, migrations, Dockerfiles, CI workflows, OpenAPI/Postman docs, and tests are implemented and verified locally (`46` passing automated tests across frontend/backend/Python + live 3-tier HTTP integration smoke test).
+  - External infrastructure not installed on this local Windows host (`docker`, `psql`, live cloud hosting/TLS domain, external paid OpenAI API key) is configured cleanly via `.env.example`, `docker-compose.yml`, and `deploy/nginx/worksphere.conf`, while local dev/tests run cleanly using embedded `pg-mem` PostgreSQL SQL, local disk storage, and deterministic AI fallback.
 
 ## 3. Technology Stack
-- **Framework:** Next.js 15.5.29 (App Router)
-- **Language:** TypeScript 5 (`strict: true`)
-- **UI & Styling:** React 19, Tailwind CSS 3.4, Lucide React
-- **Server-State / Data Fetching:** TanStack Query (`@tanstack/react-query`)
-- **Forms & Validation:** React Hook Form + Zod (`@hookform/resolvers/zod`)
-- **Testing:** Vitest 3.2.7 + React Testing Library + `@testing-library/jest-dom` + `jsdom`
+- **Frontend:** Next.js 15.5.29 (App Router), React 19, TypeScript, Tailwind CSS 3.4, TanStack Query, React Hook Form + Zod, Lucide React, Vitest + React Testing Library
+- **Backend:** Node.js 22, Express 4.21, TypeScript, `pg` + `pg-mem`, `bcryptjs`, `jsonwebtoken`, `multer`, `helmet`, `cors`, `express-rate-limit`, `swagger-ui-express`, Supertest
+- **Python & FastAPI:** Python 3.15.2, FastAPI 0.168, Pydantic 2.14, Uvicorn, HTTPX, Pytest 9.2
 
-## 4. Completed Features
-- Next.js App Router TypeScript + Tailwind CSS + Vitest project initialized and verified (`npm run typecheck`, `npm run build`, `npm test`).
-- Scalable folder architecture (`src/app`, `src/components`, `src/features`, `src/hooks`, `src/lib`, `src/services`, `src/providers`, `src/types`, `src/config`, `src/tests`, `docs`).
-- Reusable UI & state design system (`Button`, `Card`, `Badge`, `Input`, `Textarea`, `Select`, `Dialog`, `DataTable`, `FormField`, `LoadingState`, `EmptyState`, `ErrorState`, `UnauthorizedState`).
-- Mock Auth Adapter (`MockAuthAdapter` + `AuthProvider`) with Login, Registration (with collision-safe unique tenant IDs), Profile update, Demo Role Switcher, and `RoleGuard` protected routes.
-- Four role-specific dashboard layouts & navigation experiences (`Platform Administrator`, `Organization Owner`, `Project Manager`, `Team Member`) with responsive sidebar, accessible mobile drawer (`Escape` close, `aria-modal`), notifications popover, and profile access.
-- Projects, Tasks, Teams & Access, and Workflow Rules views scoped strictly to the active organization (`ProjectsWorkspace`, `CreateProjectForm`, `TasksWorkspace`, `CreateTaskForm`, `OrganizationTeamView`, `ProjectManagerWorkflowsView`) powered by TanStack Query hooks and React Hook Form + Zod validation.
-- AI & Agentic Engineering Extension (`AiServiceProvider`, `MockAiProvider`, `AiAssistantProvider`, `AiAssistantDrawer`) with progressive streaming, request cancellation (`AbortController` + unmount abort guard), conversation history, grounded `Sources & Data Used` citations, `Verified Fact` vs `AI Suggestion` badges, user feedback, inline answer correction, dynamic cross-tenant prompt boundary refusal, provider outage simulation & safe fallback, intelligent form assistance, and global enable/disable controls.
-- Automated Vitest + React Testing Library test suite (7 test files, 29 passing tests, zero warnings/errors).
-- Documentation and submission evidence completed (`README.md`, `docs/ASSESSMENT_01.md`, `docs/AI_ASSISTANT_ARCHITECTURE.md`, `docs/evidence/EVIDENCE_CHECKLIST.md`, `docs/evidence/test-and-build-output.txt`, and 13 verified UI screenshots in `docs/evidence/screenshots/`, `PROJECT_CONTEXT.md`).
+## 4. Completed Features (Assessments 01–15)
+- **Assessment 01 (Frontend & AI UX):** 4 role-specific layouts (`/platform-admin`, `/organization`, `/project-manager`, `/member`), reusable UI/form primitives, loading/empty/error/unauthorized states, AI assistant drawer with streaming, cancellation, citations, feedback, correction, and disable toggle.
+- **Assessment 02 (Express Core API):** Versioned `/api/v1/*` routes for Auth, Organizations, Invitations, Teams, Projects, Milestones, Tasks, Subtasks, Comments, Attachments, Activity, Workflows, Notifications, Analytics, Audit Logs, Webhooks, and AI Gateway.
+- **Assessment 03 (PostgreSQL Data Model & AI Retrieval):** SQL migrations (`001_init_core.sql`, `002_ai_and_retrieval.sql`, `003_pgvector_optional.sql`), normalized tables, foreign keys, unique constraints, indexes, transactions, and tenant/role-scoped `ai_document_chunks` with `v1-bow64` embeddings.
+- **Assessment 04 (Auth, RBAC & AI Security):** `bcryptjs` password hashing, short-lived JWT access tokens, refresh-token rotation with reuse-family revocation, server-side RBAC, cross-tenant isolation, prompt-injection blocking, and human-in-the-loop approval for AI write proposals.
+- **Assessment 05 (Python Processing & AI Pipeline):** Generator-based streaming CSV export processor (`O(1)` memory), benchmark script, and resumable/idempotent AI knowledge pipeline (`worksphere_processor`).
+- **Assessment 06 (FastAPI Analytics & AI Retrieval):** Independently runnable FastAPI service (`analytics_service`) with `X-Service-Token` auth, `/health`, `/ready`, bounded concurrency, project health/workload/cycle-time analytics, and grounded QA.
+- **Assessment 07 (Real-Time/Background Jobs & Stateful Agentic Workflow):** PostgreSQL-backed `ResilientJobQueue` with deduplication, retries, dead-letter queue + requeue recovery, idempotent `WorkflowEngine`, and FastAPI bounded state-graph workflow (`plan -> retrieve -> propose_action -> await_human_approval -> completed | escalated`).
+- **Assessment 08 (Third-Party Integrations):** HMAC-SHA256 webhook verification with `timingSafeEqual` and duplicate `webhook_events` deduplication + `LocalStorageAdapter` for file attachments.
+- **Assessment 09 (Docker & Environments):** `Dockerfile.frontend`, `backend/Dockerfile`, `python/Dockerfile`, `docker-compose.yml`, `.env.example` templates.
+- **Assessment 10 (Git & Prompt Versioning):** Meaningful commit history, `.github/CODEOWNERS`, `.github/PULL_REQUEST_TEMPLATE.md`, `prompts/registry.json`.
+- **Assessment 11 (CI/CD Pipeline):** `.github/workflows/ci.yml` covering lint, typecheck, frontend/backend/Python tests, deterministic AI evaluation gate, and Docker builds.
+- **Assessment 12 (Testing Strategy):** Automated frontend Vitest (`29`), backend Supertest (`12`), Python pytest (`5`), plus Playwright E2E spec (`e2e/worksphere.spec.ts`).
+- **Assessment 13 (API Documentation):** `/api/docs` Swagger UI, `docs/api/openapi.yaml`, `docs/api/WorkSphere.postman_collection.json`, `docs/api/ai-tools.schema.json`.
+- **Assessment 14 (Deployment Prep):** `deploy/nginx/worksphere.conf`, `scripts/backup-db.sh`, `scripts/restore-db.sh`, `docs/DEPLOYMENT.md`.
+- **Assessment 15 (Architecture & Incident Response):** `docs/ARCHITECTURE.md` (Mermaid diagrams), `docs/INCIDENT_RESPONSE.md`, optimistic concurrency `version` conflict (`409`) + idempotent workflow/notification recovery.
 
-## 5. Pending Features
-- Optional: Capture extra PNG screenshots for AI provider-failure banner / stream-cancellation UI (already covered by `src/tests/ai-assistant.test.tsx`).
-- Assessment 02 – Node.js/Express core REST APIs (out of scope for Assessment 01).
-- Assessment 03 – PostgreSQL data model & migrations (out of scope for Assessment 01).
-- Assessment 04 – Server-side JWT/refresh rotation & RBAC enforcement (out of scope for Assessment 01).
-- Assessments 05–15 (Python processing, FastAPI analytics, real-time/queues, third-party integrations, Docker, CI/CD, Playwright E2E, OpenAPI, deployment, incident drills).
+## 5. Pending / External Environment Dependencies
+- Running Docker Compose / external PostgreSQL 16 / Redis 7 on a host with Docker & PostgreSQL installed.
+- Provisioning production cloud VM/domain/TLS certificates and optional hosted LLM `AI_API_KEY`.
 
-## 6. Current Folder Structure
-```text
-.
-├── .env.example
-├── .gitignore
-├── PROJECT_CONTEXT.md
-├── README.md
-├── docs/
-│   ├── AI_ASSISTANT_ARCHITECTURE.md
-│   ├── ASSESSMENT_01.md
-│   └── evidence/
-│       ├── EVIDENCE_CHECKLIST.md
-│       ├── screenshots/ (13 captured PNG/JPG screenshots)
-│       └── test-and-build-output.txt
-├── next.config.ts
-├── package.json
-├── postcss.config.mjs
-├── tailwind.config.ts
-├── tsconfig.json
-├── vitest.config.ts
-└── src/
-    ├── app/
-    │   ├── (auth)/
-    │   │   ├── layout.tsx
-    │   │   ├── login/page.tsx
-    │   │   └── register/page.tsx
-    │   ├── (dashboard)/
-    │   │   ├── member/ (layout, page, profile, projects, tasks)
-    │   │   ├── organization/ (layout, page, profile, projects, tasks, team)
-    │   │   ├── platform-admin/ (layout, page, governance, profile, tenants)
-    │   │   └── project-manager/ (layout, page, profile, projects, tasks, workflows)
-    │   ├── globals.css
-    │   ├── layout.tsx
-    │   └── page.tsx
-    ├── components/
-    │   ├── common/ (role-guard.tsx, state-views.tsx)
-    │   ├── dashboard/ (metric-cards.tsx)
-    │   ├── forms/ (form-field.tsx)
-    │   ├── navigation/ (dashboard-shell.tsx)
-    │   └── ui/ (badge.tsx, button.tsx, card.tsx, dialog.tsx, input.tsx, table.tsx)
-    ├── config/ (app.ts, navigation.ts, roles.ts)
-    ├── features/
-    │   ├── ai-assistant/ (ai-assistant-drawer.tsx)
-    │   ├── auth/ (login-form.tsx, profile-workspace.tsx, register-form.tsx)
-    │   ├── dashboard/ (organization-team-view.tsx, project-manager-workflows-view.tsx, role-dashboard-view.tsx)
-    │   ├── projects/ (create-project-form.tsx, projects-workspace.tsx)
-    │   └── tasks/ (create-task-form.tsx, tasks-workspace.tsx)
-    ├── hooks/ (use-workspace-queries.ts)
-    ├── lib/ (utils.ts, validation.ts)
-    ├── providers/ (ai-provider.tsx, app-providers.tsx, auth-provider.tsx, query-provider.tsx)
-    ├── services/
-    │   ├── ai/ (ai-adapter.ts, mock-ai-provider.ts)
-    │   ├── auth/ (auth-adapter.ts, mock-auth-adapter.ts)
-    │   ├── dashboard/ (dashboard-adapter.ts, mock-dashboard-adapter.ts)
-    │   ├── mock/ (seed-data.ts)
-    │   ├── projects/ (project-adapter.ts, mock-project-adapter.ts)
-    │   └── tasks/ (task-adapter.ts, mock-task-adapter.ts)
-    ├── tests/
-    │   ├── ai-assistant.test.tsx
-    │   ├── forms-validation.test.tsx
-    │   ├── navigation-and-roles.test.tsx
-    │   ├── projects-and-tasks.test.tsx
-    │   ├── role-guard.test.tsx
-    │   ├── setup.ts
-    │   ├── tenant-isolation.test.tsx
-    │   ├── test-utils.tsx
-    │   └── ui-components.test.tsx
-    └── types/ (ai.ts, auth.ts, domain.ts)
-```
+## 6. Testing Status & Actual Results
+- **Frontend Unit & Component Tests (`npm test`):** 7/7 test files, **29/29 tests passed**; `npm run typecheck` passed; `npm run lint` passed; `npm run build` passed (24 static routes).
+- **Playwright E2E Browser Tests (`npm run test:e2e`):** **2/2 tests passed** in headless Chrome against live Next.js (`:3110`) + Express (`:4000`) + FastAPI (`:8000`) servers (JWT login, Managed Projects, grounded Server AI chat + citations, and Team Member RBAC denial on `/platform-admin`).
+- **Backend (`cd backend; npm test`):** 3/3 test files, **12/12 tests passed**; `npm run typecheck` passed; `npm run build` passed.
+- **Python (`pytest python/tests -v`):** **5/5 tests passed**.
+- **Live 3-Tier Smoke Test:** Verified FastAPI (`:8000`) + Express (`:4000`) + Next.js (`:3108`) end-to-end (`fastapiHealth: 200`, `backendReady: "ready"`, `analyticsSource: "fastapi"`, `aiSources: 5`, `frontendLogin: 200`).
 
-## 7. Important Files and Their Purpose
-- `src/providers/auth-provider.tsx` & `src/services/auth/mock-auth-adapter.ts`: Mock authentication state, demo role switching, collision-safe registration, and profile updates.
-- `src/components/common/role-guard.tsx`: Frontend route protection showing loading, sign-in prompt, or `UnauthorizedState`.
-- `src/components/navigation/dashboard-shell.tsx` & `src/config/navigation.ts`: Role-specific sidebar navigation, responsive mobile drawer, notifications, and AI assistant trigger.
-- `src/services/ai/ai-adapter.ts` & `src/services/ai/mock-ai-provider.ts`: Provider-agnostic AI interface and deterministic mock AI engine with dynamic tenant boundary enforcement.
-- `src/features/ai-assistant/ai-assistant-drawer.tsx`: Responsive AI assistant UI supporting streaming, cancellation, conversation history, feedback, corrections, and citations.
-- `src/features/projects/`, `src/features/tasks/`, & `src/features/dashboard/`: Tenant-scoped project/task listings, team & workflow views, search/filters, Zod forms, and error/empty/loading states.
-
-## 8. Known Bugs and Issues
-- None currently blocking Assessment 01. Earlier React `act(...)` warning from Next.js `Link` prefetching in jsdom and unmount `setIsStreaming` rejection in `AiAssistantProvider` were resolved during final audit.
-- No Playwright browser end-to-end tests yet (scheduled in Assessment 12).
-
-## 9. Testing Status
-- **Unit & Component Tests (`npm test`):** Passed — 7/7 test files, 29/29 tests, 0 unhandled errors, 0 warnings.
-- **Typecheck (`npm run typecheck`):** Passed — exit code 0.
-- **Production Build & Lint (`npm run build`):** Passed — exit code 0, 24/24 static routes generated.
-
-## 10. Actual Test Results
-- `src/tests/role-guard.test.tsx`: 3 passed
-- `src/tests/ui-components.test.tsx`: 4 passed
-- `src/tests/navigation-and-roles.test.tsx`: 5 passed
-- `src/tests/tenant-isolation.test.tsx`: 3 passed
-- `src/tests/projects-and-tasks.test.tsx`: 2 passed
-- `src/tests/forms-validation.test.tsx`: 6 passed
-- `src/tests/ai-assistant.test.tsx`: 6 passed
-- **Total:** 7 test files passed, 29 tests passed, 0 failed, 0 unhandled errors.
-
-## 11. Important Architectural Decisions
-- **Adapter Interfaces for Future Backend Swap:** `AuthServiceAdapter`, `ProjectServiceAdapter`, `TaskServiceAdapter`, `DashboardServiceAdapter`, and `AiServiceProvider` isolate UI components from mock storage so Assessment 02+ REST APIs can be plugged in cleanly.
-- **Role Route Groups with Shared Feature Modules:** Dedicated route trees (`/platform-admin`, `/organization`, `/project-manager`, `/member`) enforce distinct layouts and navigation configs while reusing tenant-scoped client views.
-- **Graceful AI Degradation:** AI is completely optional (`isEnabled` toggle) and isolated so provider failures or disabling AI never break project or task workflows.
-
-## 12. Mock Implementations and Their Limitations
-- `MockAuthAdapter` persists demo sessions in `localStorage` without cryptographic JWTs, password hashing, or server-side verification.
-- `MockProjectAdapter`, `MockTaskAdapter`, and `MockDashboardAdapter` store data in client memory initialized from `src/services/mock/seed-data.ts`; newly created items reset on full page reload.
-- `MockAiProvider` uses deterministic keyword/record matching rather than a real LLM or vector database.
-
-## 13. Next Recommended Development Step
-Push the Assessment 01 `main` branch to GitHub (`git remote add origin ...` + `git push -u origin main`), then proceed to **Assessment 02 – Node.js/Express Core API** when ready.
+## 7. Next Recommended Development Step
+Deploy the pushed `main` branch via `docker compose up --build -d` on a Docker-enabled host or cloud VM per `docs/DEPLOYMENT.md`.

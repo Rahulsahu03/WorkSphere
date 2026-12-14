@@ -1,0 +1,85 @@
+openapi: 3.1.0
+info:
+  title: WorkSphere Full-Stack Platform API
+  version: 1.0.0
+  description: >
+    Versioned REST API for WorkSphere Multi-Tenant Project Management, Workflow Automation,
+    and Grounded AI Assistant.
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Express Core API (v1)
+  - url: http://localhost:8000/api/v1
+    description: FastAPI Analytics & Agentic Service (v1)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-Service-Token
+paths:
+  /auth/register:
+    post:
+      summary: Register organization and user
+      responses:
+        '201': { description: Created }
+        '409': { description: Email conflict }
+  /auth/login:
+    post:
+      summary: Login with email and password
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token
+      responses:
+        '200': { description: Rotated }
+        '401': { description: Reused or expired token }
+  /projects:
+    get:
+      summary: List tenant-scoped projects
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: OK }
+    post:
+      summary: Create project and index AI chunk
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Created }
+  /tasks/{id}:
+    patch:
+      summary: Update task with optimistic concurrency version check
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Updated }
+        '409': { description: Stale version conflict }
+  /tasks/{taskId}/attachments:
+    post:
+      summary: Upload validated attachment
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Uploaded }
+  /ai/chat:
+    post:
+      summary: Grounded AI Q&A with tenant & role isolation (supports NDJSON streaming)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: OK }
+        '503': { description: AI unavailable }
+  /ai/proposals/{id}/approve:
+    post:
+      summary: Human approval gate for consequential AI actions
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Approved & executed }
+        '403': { description: Insufficient role }
+  /webhooks/events:
+    post:
+      summary: Signed HMAC-SHA256 webhook ingestion with duplicate deduplication
+      responses:
+        '202': { description: Processed }
+        '401': { description: Invalid signature }
