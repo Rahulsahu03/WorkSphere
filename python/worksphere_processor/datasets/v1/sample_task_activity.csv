@@ -1,0 +1,8 @@
+task_id,organization_id,project_id,title,status,priority,assignee,due_date,completed_at,cycle_hours
+TSK-401,org-acme,PRJ-101,Validate read-replica failover latency,in_progress,urgent,Liam O'Connor,2026-12-16,,0
+TSK-402,org-acme,PRJ-102,Audit cross-tenant query guardrails,in_review,high,Liam O'Connor,2026-12-10,,0
+TSK-403,org-acme,PRJ-102,Document role permission matrix,todo,high,Priya Nair,2026-12-11,,0
+TSK-404,org-acme,PRJ-101,Update DNS health check thresholds,done,medium,Liam O'Connor,2026-12-08,2026-12-08,14.5
+TSK-405,org-acme,PRJ-103,Define escalation thresholds,todo,medium,Priya Nair,2026-12-22,,0
+TSK-901,org-nova,PRJ-201,Nova confidential key rotation,in_progress,urgent,Sophia Patel,2026-12-18,,0
+BAD-ROW,,PRJ-101,Missing org id row,todo,low,Liam,2026-12-20,,0
