@@ -1,0 +1,4 @@
+-- Optional Production Upgrade for pgvector (Run only when PostgreSQL pgvector extension is installed)
+-- CREATE EXTENSION IF NOT EXISTS vector;
+-- ALTER TABLE ai_document_chunks ADD COLUMN IF NOT EXISTS embedding_vec vector(64);
+-- CREATE INDEX IF NOT EXISTS idx_ai_chunks_vec ON ai_document_chunks USING ivfflat (embedding_vec vector_cosine_ops) WITH (lists = 50);
