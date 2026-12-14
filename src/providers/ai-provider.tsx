@@ -13,7 +13,7 @@ import {
 import { APP_CONFIG } from '@/config/app';
 import { useAuth } from '@/providers/auth-provider';
 import type { AiServiceProvider } from '@/services/ai/ai-adapter';
-import { aiService as defaultAiService } from '@/services/ai/mock-ai-provider';
+import { aiService as defaultAiService } from '@/services/ai';
 import type {
   AiConversation,
   AiFeedbackRating,

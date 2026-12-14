@@ -67,10 +67,12 @@ export function LoginForm() {
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <CardTitle>Sign in to WorkSphere</CardTitle>
-            <Badge tone="brand">Mock Auth Adapter</Badge>
+            <Badge tone="brand">
+              {process.env.NEXT_PUBLIC_DATA_ADAPTER === 'mock' ? 'Mock Auth' : 'JWT API Auth'}
+            </Badge>
           </div>
           <CardDescription>
-            Enter a demo account email and password (6+ chars) or select a role preset below.
+            Sign in with your account email and password (demo password: WorkSphere#2026) or use a role quick launch below.
           </CardDescription>
         </CardHeader>
         <CardContent>

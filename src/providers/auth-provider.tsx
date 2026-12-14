@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { authService } from '@/services/auth/mock-auth-adapter';
+import { authService } from '@/services/auth';
 import type {
   LoginCredentials,
   ProfileUpdatePayload,

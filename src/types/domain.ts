@@ -17,6 +17,7 @@ export interface Project {
   milestoneCount: number;
   completedMilestones: number;
   tags: string[];
+  version?: number;
   updatedAt: string;
 }
 
@@ -42,6 +43,7 @@ export interface TaskItem {
   assigneeRole: string;
   dueDate: string;
   isOverdue: boolean;
+  version?: number;
   updatedAt: string;
 }
 

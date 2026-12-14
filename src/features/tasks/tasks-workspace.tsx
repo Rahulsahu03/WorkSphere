@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus, Search } from 'lucide-react';
+import { AlertTriangle, Plus, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { EmptyState, ErrorState, LoadingState } from '@/components/common/state-views';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
@@ -18,6 +18,7 @@ import { formatShortDate } from '@/lib/utils';
 import { useAuth } from '@/providers/auth-provider';
 import type { TaskItem, TaskPriority, TaskStatus } from '@/types/domain';
 import { CreateTaskForm } from './create-task-form';
+import { TaskDetailDialog } from './task-detail-dialog';
 
 const PRIORITY_BADGE: Record<TaskPriority, { label: string; tone: BadgeTone }> = {
   low: { label: 'Low', tone: 'neutral' },
@@ -32,6 +33,8 @@ export function TasksWorkspace({ assigneeOnly }: { assigneeOnly?: boolean }) {
   const [statusFilter, setStatusFilter] = useState<'all' | TaskStatus>('all');
   const [simulateError, setSimulateError] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<TaskItem | null>(null);
+  const [conflictNotice, setConflictNotice] = useState<string | null>(null);
 
   const {
     data: tasks = [],
@@ -90,18 +93,28 @@ export function TasksWorkspace({ assigneeOnly }: { assigneeOnly?: boolean }) {
       key: 'status',
       header: 'Status',
       render: (task) => (
-        <Select
-          aria-label={`Update status for ${task.title}`}
-          value={task.status}
-          disabled={updateStatusMutation.isPending}
-          onChange={(e) =>
-            updateStatusMutation.mutate({
-              taskId: task.id,
-              status: e.target.value as TaskStatus,
-            })
-          }
-          className="h-8 w-36 text-xs"
-        >
+          <Select
+            aria-label={`Update status for ${task.title}`}
+            value={task.status}
+            disabled={updateStatusMutation.isPending}
+            onChange={async (e) => {
+              setConflictNotice(null);
+              try {
+                await updateStatusMutation.mutateAsync({
+                  taskId: task.id,
+                  status: e.target.value as TaskStatus,
+                  version: task.version,
+                });
+              } catch (err) {
+                setConflictNotice(
+                  err instanceof Error
+                    ? err.message
+                    : 'Task update conflicted with another concurrent change.',
+                );
+              }
+            }}
+            className="h-8 w-36 text-xs"
+          >
           <option value="todo">To Do</option>
           <option value="in_progress">In Progress</option>
           <option value="in_review">In Review</option>
@@ -118,9 +131,18 @@ export function TasksWorkspace({ assigneeOnly }: { assigneeOnly?: boolean }) {
       key: 'dueDate',
       header: 'Due Date',
       render: (task) => (
-        <span className="whitespace-nowrap text-xs text-slate-600">
-          {formatShortDate(task.dueDate)}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="whitespace-nowrap text-xs text-slate-600">
+            {formatShortDate(task.dueDate)}
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedTask(task)}
+            className="text-xs font-medium text-indigo-600 hover:underline"
+          >
+            Details
+          </button>
+        </div>
       ),
     },
   ];
@@ -184,6 +206,28 @@ export function TasksWorkspace({ assigneeOnly }: { assigneeOnly?: boolean }) {
         </Select>
       </div>
 
+      {conflictNotice && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+            <span>{conflictNotice}</span>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setConflictNotice(null);
+              refetch();
+            }}
+          >
+            Reload Latest Tasks
+          </Button>
+        </div>
+      )}
+
       {/* States */}
       {isLoading ? (
         <LoadingState
@@ -243,6 +287,11 @@ export function TasksWorkspace({ assigneeOnly }: { assigneeOnly?: boolean }) {
           onSuccess={() => setCreateOpen(false)}
         />
       </Dialog>
+
+      <TaskDetailDialog
+        task={selectedTask}
+        onClose={() => setSelectedTask(null)}
+      />
     </div>
   );
 }

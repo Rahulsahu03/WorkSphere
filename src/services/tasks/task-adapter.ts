@@ -17,5 +17,6 @@ export interface TaskServiceAdapter {
     organizationId: string,
     taskId: string,
     status: TaskStatus,
+    version?: number,
   ): Promise<TaskItem>;
 }

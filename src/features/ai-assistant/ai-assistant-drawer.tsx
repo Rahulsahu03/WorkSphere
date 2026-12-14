@@ -20,9 +20,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
+import { APP_CONFIG } from '@/config/app';
 import { cn } from '@/lib/utils';
 import { useAiAssistant } from '@/providers/ai-provider';
 import { useAuth } from '@/providers/auth-provider';
+import { workspaceApi } from '@/services/workspace/workspace-api';
 import type { AiMessage } from '@/types/ai';
 
 const QUICK_PROMPTS = [
@@ -54,6 +56,11 @@ export function AiAssistantDrawer() {
 
   const [promptInput, setPromptInput] = useState('');
   const [showHistory, setShowHistory] = useState(false);
+  const [proposalNotice, setProposalNotice] = useState<string | null>(null);
+  const [proposalBusy, setProposalBusy] = useState(false);
+  const isApiMode = APP_CONFIG.dataAdapterMode === 'api';
+  const canApproveProposals =
+    user?.role === 'organization_owner' || user?.role === 'project_manager';
 
   useEffect(() => {
     if (!isOpen) return;
@@ -94,7 +101,7 @@ export function AiAssistantDrawer() {
               <h2 className="text-sm font-semibold text-slate-900">
                 WorkSphere AI Assistant
               </h2>
-              <Badge tone="brand">Mock AI</Badge>
+              <Badge tone="brand">{isApiMode ? 'Server AI' : 'Mock AI'}</Badge>
             </div>
             <p className="text-xs text-slate-500">
               Scoped to {user.organizationName} ({user.role.replace('_', ' ')})
@@ -224,6 +231,66 @@ export function AiAssistantDrawer() {
             onCorrect={correctMessage}
           />
         ))}
+
+        {isApiMode && user.role !== 'platform_admin' && (
+          <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 text-xs space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-indigo-950">
+                Human-Approved Agent Action
+              </span>
+              <Badge tone="warning">Approval Gate</Badge>
+            </div>
+            <p className="text-indigo-900/80">
+              Propose a follow-up task for overdue remediation. Consequential writes require Manager/Owner approval.
+            </p>
+            {proposalNotice && (
+              <p role="status" className="rounded bg-white px-2.5 py-1.5 text-emerald-700 border border-emerald-200">
+                {proposalNotice}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={proposalBusy}
+                onClick={async () => {
+                  setProposalBusy(true);
+                  setProposalNotice(null);
+                  try {
+                    const created = await workspaceApi.createAiProposal({
+                      actionType: 'create_task_proposal',
+                      idempotencyKey: `ui-prop-${Date.now()}`,
+                      payload: {
+                        projectId: 'PRJ-101',
+                        title: 'AI Follow-up: Triage overdue deliverables',
+                        description: 'Created via WorkSphere AI proposal with human approval gate.',
+                        priority: 'high',
+                      },
+                    });
+                    if (canApproveProposals) {
+                      const approved = await workspaceApi.approveAiProposal(created.proposal.id);
+                      setProposalNotice(
+                        `Approved & executed (${created.proposal.id} -> ${String(approved.result.createdTaskId ?? 'done')}).`,
+                      );
+                    } else {
+                      setProposalNotice(
+                        `Proposal ${created.proposal.id} queued for Manager/Owner approval.`,
+                      );
+                    }
+                  } catch (err) {
+                    setProposalNotice(
+                      err instanceof Error ? err.message : 'Unable to submit proposal.',
+                    );
+                  } finally {
+                    setProposalBusy(false);
+                  }
+                }}
+              >
+                {canApproveProposals ? 'Propose & Approve Follow-up Task' : 'Submit Task Proposal'}
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Input Footer */}
@@ -261,7 +328,9 @@ export function AiAssistantDrawer() {
           )}
         </div>
         <p className="mt-1.5 text-[11px] text-slate-400">
-          Deterministic mock AI · Core workflows stay available if AI is disabled or offline.
+          {isApiMode
+            ? 'Server-side AI Gateway · Core workflows stay available if AI is disabled or offline.'
+            : 'Deterministic mock AI · Core workflows stay available if AI is disabled or offline.'}
         </p>
       </form>
     </aside>

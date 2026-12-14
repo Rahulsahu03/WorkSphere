@@ -20,6 +20,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { APP_CONFIG } from '@/config/app';
 import { ROLE_NAVIGATION, type NavIconName } from '@/config/navigation';
 import { getDefaultRouteForRole, ROLE_META } from '@/config/roles';
 import { AiAssistantDrawer } from '@/features/ai-assistant/ai-assistant-drawer';
@@ -241,7 +242,7 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
                 </span>
               </div>
               <p className="hidden text-xs text-slate-500 sm:block">
-                Mock Frontend Mode · Tenant: {user?.organizationName}
+                {APP_CONFIG.dataAdapterMode === 'api' ? 'Live Full-Stack API' : 'Mock Frontend Mode'} · Tenant: {user?.organizationName}
               </p>
             </div>
           </div>

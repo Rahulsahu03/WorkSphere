@@ -2,9 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/providers/auth-provider';
-import { dashboardService } from '@/services/dashboard/mock-dashboard-adapter';
-import { projectService } from '@/services/projects/mock-project-adapter';
-import { taskService } from '@/services/tasks/mock-task-adapter';
+import { dashboardService } from '@/services/dashboard';
+import { projectService } from '@/services/projects';
+import { taskService } from '@/services/tasks';
 import type { CreateProjectInput, CreateTaskInput, TaskStatus } from '@/types/domain';
 
 export function useDashboardQuery(simulateError = false) {
@@ -122,11 +122,19 @@ export function useUpdateTaskStatusMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ taskId, status }: { taskId: string; status: TaskStatus }) => {
+    mutationFn: ({
+      taskId,
+      status,
+      version,
+    }: {
+      taskId: string;
+      status: TaskStatus;
+      version?: number;
+    }) => {
       if (!user) {
         throw new Error('Authentication required.');
       }
-      return taskService.updateTaskStatus(user.organizationId, taskId, status);
+      return taskService.updateTaskStatus(user.organizationId, taskId, status, version);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
